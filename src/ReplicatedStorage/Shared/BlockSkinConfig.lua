@@ -6,24 +6,27 @@ local BlockSkinConfig = {}
 
 BlockSkinConfig.Default = "Classic"
 
+-- TOXIC / HARDCORE block skins. Ids stay the same (they match the lobby stands
+-- in Workspace.Lobby.Shops.BlockShop); only names, colours and materials changed.
+local M = Enum.Material
 BlockSkinConfig.List = {
-	{ Id = "Classic", Name = "Classic", Price = 0, Colors = nil },
-	{ Id = "Gray", Name = "Gray", Price = 200, Colors = { rgb(150, 156, 166), rgb(120, 126, 136) } },
-	{ Id = "Pink", Name = "Pink", Price = 200, Colors = { rgb(255, 92, 170), rgb(235, 60, 145) } },
-	{ Id = "Blue", Name = "Blue", Price = 300, Colors = { rgb(90, 170, 255), rgb(60, 140, 235) } },
-	{ Id = "Green", Name = "Green", Price = 500, Colors = { rgb(60, 220, 120), rgb(36, 186, 96) } },
-	{ Id = "Yellow", Name = "Yellow", Price = 1000, Colors = { rgb(255, 222, 50), rgb(240, 196, 20) } },
-	{ Id = "DarkBlue", Name = "Dark Blue", Price = 1000, Colors = { rgb(40, 110, 230), rgb(24, 80, 200) } },
-	{ Id = "Purple", Name = "Purple", Price = 1000, Colors = { rgb(160, 70, 255), rgb(128, 44, 220) } },
-	{ Id = "Orange", Name = "Orange", Price = 1000, Colors = { rgb(255, 170, 40), rgb(240, 140, 20) } },
-	{ Id = "Red", Name = "Red", Price = 1250, Colors = { rgb(225, 40, 50), rgb(190, 24, 36) } },
-	{ Id = "LightPink", Name = "Light Pink", Price = 2000, Colors = { rgb(255, 196, 230), rgb(240, 170, 214) } },
-	{ Id = "Light", Name = "Light", Price = 2500, Colors = { rgb(240, 242, 246), rgb(214, 218, 226) } },
-	{ Id = "Dark", Name = "Dark", Price = 2500, Colors = { rgb(44, 54, 60), rgb(28, 36, 42) } },
-	{ Id = "Ghost", Name = "Ghost", Price = 4000, Colors = { rgb(120, 170, 255), rgb(90, 140, 230) }, Transparency = 0.55, Material = Enum.Material.Glass },
-	{ Id = "Rainbow", Name = "Rainbow", Price = 5000, Colors = { rgb(255, 70, 70), rgb(255, 160, 40), rgb(255, 230, 50), rgb(70, 220, 100), rgb(60, 160, 255), rgb(170, 90, 255) } },
-	{ Id = "Electric", Name = "Electric", Price = 12500, Colors = { rgb(90, 240, 255), rgb(150, 250, 255) }, Material = Enum.Material.Neon, Sparkle = rgb(140, 245, 255) },
-	{ Id = "Champion", Name = "Champion", Price = 25000, Colors = { rgb(255, 220, 60), rgb(255, 245, 160) }, Material = Enum.Material.Neon, Sparkle = rgb(255, 230, 120) },
+	{ Id = "Classic", Name = "Classic Neon", Price = 0, Colors = nil }, -- keeps each player's own tower colour
+	{ Id = "Gray", Name = "Hazmat Steel", Price = 200, Colors = { rgb(150, 156, 166), rgb(255, 200, 40) }, Material = M.DiamondPlate },
+	{ Id = "Pink", Name = "Mutant Flesh", Price = 200, Colors = { rgb(230, 90, 140), rgb(170, 50, 95) }, Material = M.Slate },
+	{ Id = "Blue", Name = "Coolant Leak", Price = 300, Colors = { rgb(40, 200, 255), rgb(20, 120, 200) }, Material = M.Glass, Transparency = 0.15 },
+	{ Id = "Green", Name = "Toxic Waste", Price = 500, Colors = { rgb(120, 255, 30), rgb(60, 180, 20) }, Material = M.Neon },
+	{ Id = "Yellow", Name = "Biohazard", Price = 1000, Colors = { rgb(255, 222, 30), rgb(25, 25, 25) }, Material = M.Metal },
+	{ Id = "DarkBlue", Name = "Sewer Sludge", Price = 1000, Colors = { rgb(60, 80, 50), rgb(90, 110, 40) }, Material = M.Mud },
+	{ Id = "Purple", Name = "Poison Crystal", Price = 1000, Colors = { rgb(170, 60, 255), rgb(110, 30, 200) }, Material = M.Glass, Transparency = 0.1 },
+	{ Id = "Orange", Name = "Radioactive Rust", Price = 1000, Colors = { rgb(255, 120, 20), rgb(150, 70, 20) }, Material = M.CorrodedMetal },
+	{ Id = "Red", Name = "Blood Lava", Price = 1250, Colors = { rgb(220, 20, 30), rgb(255, 90, 20) }, Material = M.CrackedLava },
+	{ Id = "LightPink", Name = "Acid Bubblegum", Price = 2000, Colors = { rgb(255, 120, 220), rgb(160, 255, 60) }, Material = M.SmoothPlastic },
+	{ Id = "Light", Name = "Bone Pile", Price = 2500, Colors = { rgb(236, 228, 206), rgb(200, 190, 165) }, Material = M.Limestone },
+	{ Id = "Dark", Name = "Tar Pit", Price = 2500, Colors = { rgb(18, 18, 22), rgb(40, 255, 60) }, Material = M.Basalt },
+	{ Id = "Ghost", Name = "Toxic Fumes", Price = 4000, Colors = { rgb(150, 255, 90), rgb(90, 220, 60) }, Transparency = 0.55, Material = M.Glass, Sparkle = rgb(170, 255, 90) },
+	{ Id = "Rainbow", Name = "Chemical Spill", Price = 5000, Colors = { rgb(120, 255, 30), rgb(255, 230, 30), rgb(255, 90, 20), rgb(220, 30, 90), rgb(170, 60, 255), rgb(40, 200, 255) }, Material = M.Neon },
+	{ Id = "Electric", Name = "Reactor Core", Price = 12500, Colors = { rgb(90, 255, 60), rgb(200, 255, 120) }, Material = M.ForceField, Sparkle = rgb(140, 255, 80) },
+	{ Id = "Champion", Name = "Nuclear Gold", Price = 25000, Colors = { rgb(255, 220, 40), rgb(140, 255, 40) }, Material = M.Neon, Sparkle = rgb(200, 255, 80) },
 }
 
 BlockSkinConfig.ById = {}

@@ -11,9 +11,11 @@ def name(it):
     return ''
 def child(it, n): return next((c for c in it.findall('Item') if name(c) == n), None)
 changed = 0
+seen = {}
 def walk(it, path):
     global changed
     cls = it.get('class'); p = path + '/' + name(it)
+    seen[p.strip('/')] = it
     if cls in EXT:
         f = os.path.join(srcdir, p.strip('/') + EXT[cls])
         if os.path.exists(f):
@@ -24,4 +26,19 @@ def walk(it, path):
     for c in it.findall('Item'): walk(c, p)
 for it in root.findall('Item'): walk(it, '')
 print('scripts updated:', changed)
+# New script files in src/ that do not exist in the place yet -> create them.
+import uuid
+for dp, _, files in os.walk(srcdir):
+    for f in files:
+        for cls, ext in EXT.items():
+            if f.endswith(ext) and not (cls == 'ModuleScript' and (f.endswith('.server.lua') or f.endswith('.client.lua'))):
+                rel = os.path.relpath(os.path.join(dp, f), srcdir)[:-len(ext)]
+                if rel in seen or os.path.basename(rel).startswith('_'): continue
+                parent = seen.get(os.path.dirname(rel))
+                if parent is None: print('NO PARENT for', rel); continue
+                item = ET.SubElement(parent, 'Item', {'class': cls, 'referent': 'RBX' + uuid.uuid4().hex.upper()})
+                pr = ET.SubElement(item, 'Properties')
+                ET.SubElement(pr, 'string', {'name': 'Name'}).text = os.path.basename(rel)
+                ET.SubElement(pr, 'ProtectedString', {'name': 'Source'}).text = open(os.path.join(dp, f)).read()
+                seen[rel] = item; print('created', cls, rel)
 tree.write(out, encoding='utf-8', xml_declaration=False)

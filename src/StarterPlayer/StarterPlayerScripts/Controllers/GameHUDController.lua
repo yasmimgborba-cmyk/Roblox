@@ -1099,8 +1099,8 @@ function HUD.Init()
 	inkOverlay.Name = "InkScreenEffect"
 	inkOverlay.Size = UDim2.fromScale(1, 1)
 	inkOverlay.Position = UDim2.fromScale(0, 0)
-	inkOverlay.BackgroundColor3 = Color3.fromRGB(20, 25, 55)
-	inkOverlay.BackgroundTransparency = 0.28
+	inkOverlay.BackgroundColor3 = Color3.fromRGB(30, 70, 10)
+	inkOverlay.BackgroundTransparency = 0.45
 	inkOverlay.BorderSizePixel = 0
 	inkOverlay.Visible = false
 	inkOverlay.Active = false

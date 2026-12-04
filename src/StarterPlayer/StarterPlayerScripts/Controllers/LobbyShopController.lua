@@ -46,6 +46,32 @@ local function refreshBlocks()
 		local action = base and base:FindFirstChild("Action", true)
 		local prompt = base and base:FindFirstChild("BuyPrompt")
 		local skin = BlockSkinConfig.ById[stand.Name]
+		if skin and not stand:GetAttribute("ToxicStyled") then
+			-- Paint the display blocks + label with the toxic skin.
+			stand:SetAttribute("ToxicStyled", true)
+			local i = 0
+			for _, part in ipairs(stand:GetChildren()) do
+				if part:IsA("BasePart") and part.Name == "Block" then
+					i += 1
+					local style = BlockSkinConfig.style(skin.Id, i)
+					part.Color = style.Color
+					part.Material = style.Material
+					part.Transparency = style.Transparency
+				end
+			end
+			local info = base and base:FindFirstChild("Info")
+			if info then
+				if info:FindFirstChild("Title") then
+					info.Title.Text = skin.Name
+				end
+				if info:FindFirstChild("Price") then
+					info.Price.Text = skin.Price > 0 and (skin.Price .. " Gems") or "FREE"
+				end
+			end
+			if prompt then
+				prompt.ObjectText = skin.Name .. " blocks"
+			end
+		end
 		if action and skin then
 			local text, color
 			if equipped == stand.Name then
