@@ -107,24 +107,19 @@ local function refreshPets()
 	if not folder then
 		return
 	end
+	local restockAt = folder:GetAttribute("RestockAt")
 	local PetConfig = require(ReplicatedStorage.Shared.PetConfig)
-	local egg = PetConfig.Eggs.Toxic
-	local chances = {}
-	if egg then
-		for _, row in ipairs(egg.Pool) do
-			chances[row.Species] = row.Chance
-		end
-	end
 	for _, slot in ipairs(folder:GetChildren()) do
 		local stand = slot:FindFirstChild("Pedestal")
 		local info = stand and stand:FindFirstChild("Info")
-		local id = slot:GetAttribute("PetId")
+		local id = slot:GetAttribute("Species")
 		local def = id and PetConfig.Pets[id]
 		if info and def then
-			local chance = (chances[id] or 0) * 100
+			local chance = (slot:GetAttribute("Chance") or 0) * 100
+			local egg = PetConfig.Eggs[slot:GetAttribute("Egg") or ""]
 			info.PetName.Text = def.Name
-			info.Price.Text = string.format(chance < 1 and "%.1f%% chance" or "%d%% chance", chance)
-			info.Timer.Text = (egg and egg.Name or "Toxic Egg") .. " · +" .. (def.Blocks or 0) .. " blocks · -" .. math.floor((def.Dodge or 0) * 100) .. "% dmg"
+			info.Price.Text = (egg and egg.Name or "Egg") .. " · " .. string.format(chance < 1 and "%.2f%%" or "%.1f%%", chance)
+			info.Timer.Text = type(restockAt) == "number" and ("New pets in " .. formatTime(restockAt - workspace:GetServerTimeNow())) or ""
 			info.Tag.Rarity.Text = string.upper(def.Rarity or "COMMON")
 			local prompt = stand:FindFirstChild("BuyPrompt")
 			if prompt then

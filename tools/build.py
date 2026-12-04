@@ -24,12 +24,4 @@ def walk(it, path):
     for c in it.findall('Item'): walk(c, p)
 for it in root.findall('Item'): walk(it, '')
 print('scripts updated:', changed)
-# Patch: toxic pet models -> ReplicatedStorage.Assets.Pets (so PetVisuals/clients can clone them)
-svc = {i.get('class'): i for i in root.findall('Item')}
-ss, rs = svc['ServerStorage'], svc['ReplicatedStorage']
-art = child(ss, 'AgentArt'); pets = child(child(rs, 'Assets'), 'Pets')
-if art is not None and pets is not None:
-    for m in list(art.findall('Item')):
-        if child(pets, name(m)) is None:
-            art.remove(m); pets.append(m); print('moved pet model', name(m))
 tree.write(out, encoding='utf-8', xml_declaration=False)

@@ -223,7 +223,15 @@ local function stockFor(window, slots)
 		end
 		used[species] = true
 		local def = PetConfig.Pets[species]
-		stock[slot] = { Species = species, Rarity = def.Rarity, Price = PET_PRICES[def.Rarity], Name = def.Name }
+		local eggId, chance
+		for id, e in pairs(PetConfig.Eggs) do
+			for _, row in ipairs(e.Pool) do
+				if row.Species == species then
+					eggId, chance = id, row.Chance
+				end
+			end
+		end
+		stock[slot] = { Species = species, Rarity = def.Rarity, Price = PET_PRICES[def.Rarity], Name = def.Name, Egg = eggId, Chance = chance }
 	end
 	return stock
 end
@@ -259,6 +267,8 @@ local function restock()
 		slot:SetAttribute("PetName", item.Name)
 		slot:SetAttribute("Rarity", item.Rarity)
 		slot:SetAttribute("Price", item.Price)
+		slot:SetAttribute("Egg", item.Egg)
+		slot:SetAttribute("Chance", item.Chance)
 		local display = slot:FindFirstChild("Display")
 		local stand = slot:FindFirstChild("Pedestal")
 		if display and stand then
@@ -346,7 +356,23 @@ local function bindPrompts()
 			end
 		end
 	end
-	-- PetShop slot prompts are handled by the free companion system.
+	-- PetShop slots show pets you can WIN from the eggs; "Buy" opens the Pets window on that egg.
+	local petShop = shops:FindFirstChild("PetShop")
+	if petShop then
+		for _, slot in ipairs(petShop:GetChildren()) do
+			local prompt = slot:FindFirstChild("BuyPrompt", true)
+			if prompt then
+				prompt.ActionText = "Buy"
+				prompt.Enabled = true
+				prompt.Triggered:Connect(function(player)
+					local notice = ReplicatedStorage:FindFirstChild("Remotes") and ReplicatedStorage.Remotes:FindFirstChild("MetaNotice")
+					if notice then
+						notice:FireClient(player, { Open = "Pets", Egg = slot:GetAttribute("Egg") })
+					end
+				end)
+			end
+		end
+	end
 end
 
 function LobbyShopService.Init()
@@ -396,7 +422,12 @@ function LobbyShopService.Start()
 	end
 	bindPrompts()
 	task.spawn(spawnDummies)
-	-- The six fixed companion previews are not randomized or restocked.
+	task.spawn(function()
+		while true do
+			pcall(restock)
+			task.wait(math.max(1, (windowNow() + 1) * RESTOCK_SECONDS - os.time()))
+		end
+	end)
 
 end
 
