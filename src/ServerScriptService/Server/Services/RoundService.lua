@@ -239,6 +239,17 @@ end
 function RoundService.damage(player, reason)
 	local record = Match.get(player)
 	if not record or not record.Alive then return false end
+	-- Pets reduce damage: each equipped pet adds a chance to dodge the hit.
+	if typeof(player) == "Instance" and player:IsA("Player") then
+		local pets = optional("PetService")
+		if pets and pets.GetDodgeChance then
+			local ok, chance = pcall(pets.GetDodgeChance, player)
+			if ok and type(chance) == "number" and rng:NextNumber() < math.clamp(chance, 0, 0.45) then
+				Announce:FireClient(player, { Text = "YOUR PET BLOCKED THE DAMAGE!", Kind = "Good" })
+				return false
+			end
+		end
+	end
 	if record.Shield then
 		record.Shield = false
 		record.Streak = 0
@@ -636,6 +647,12 @@ function States.RevealingResults()
 				local ok, chance = pcall(pets.GetBlockBonusChance, player)
 				if ok and type(chance) == "number" and rng:NextNumber() < math.clamp(chance, 0, 0.15) then
 					blocks += 1
+				end
+			end
+			if pets and pets.GetBonusBlocks and typeof(player) == "Instance" and player:IsA("Player") then
+				local ok, extra = pcall(pets.GetBonusBlocks, player)
+				if ok and type(extra) == "number" and extra > 0 then
+					blocks += math.floor(extra)
 				end
 			end
 			local nextStreak = (record.Streak or 0) + 1

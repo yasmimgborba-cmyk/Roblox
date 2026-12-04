@@ -100,8 +100,18 @@ local function grid(items,columns,height,build)
  for i,item in items do local x=(i-1)%columns local y=math.floor((i-1)/columns) local r=card(f,item.Color or P.Blue,UDim2.new(x/columns,4,0,y*(height+12)),UDim2.new(1/columns,-12,0,height))build(r,item,i)end
  return f
 end
-local function petImage(parent,p,size,pos)
- return clone("Image",parent,{Name="PetImage",Image=p.Icon or "",Size=size,Position=pos or UDim2.new(),ZIndex=parent.ZIndex+2})
+local function petImage(parent,p,size,pos,species)
+ local img=clone("Image",parent,{Name="PetImage",Image=p.Icon or "",Size=size,Position=pos or UDim2.new(),ZIndex=parent.ZIndex+2})
+ if not p.Icon and species then
+  local ok,model=pcall(require(RS.Shared.PetVisuals).Create,species)
+  if ok and model then
+   local vp=Instance.new("ViewportFrame")vp.BackgroundTransparency=1 vp.Size=UDim2.fromScale(1,1)vp.ZIndex=img.ZIndex vp.Ambient=C(200,200,200)
+   local cam=Instance.new("Camera")cam.FieldOfView=35 cam.Parent=vp vp.CurrentCamera=cam
+   local cf,sz=model:GetBoundingBox()model.Parent=vp local d=math.max(sz.X,sz.Y,sz.Z)*1.9+1
+   cam.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*.35,d*.2,-d),cf.Position) vp.Parent=img
+  end
+ end
+ return img
 end
 local function pet(id)return(config.Pets or {})[id]or{Name=tostring(id),Rarity="Common"}end
 local function empty(message)
@@ -121,16 +131,17 @@ local function pets()
   table.sort(list,function(a,b)return a.Def.Name<b.Def.Name end)
   local n=0 for _ in owned do n+=1 end textLine("Collection · "..n.." discovered",P.Gold)
  else
-  for uid,r in data.Pets or {}do local p=pet(r.Species or r.Id)table.insert(list,{Id=uid,Def=p,Equipped=equipped[uid],Color=rarity[p.Rarity]})end
+  for uid,r in data.Pets or {}do local p=pet(r.Species or r.Id)table.insert(list,{Id=uid,Species=r.Species,Def=p,Equipped=equipped[uid],Color=rarity[p.Rarity]})end
   table.sort(list,function(a,b)if a.Equipped~=b.Equipped then return a.Equipped==true end return a.Def.Name<b.Def.Name end)
   if not compact then textLine("Your companions · "..#list.." owned",P.Gold)end
  end
  if #list==0 then empty("Your first companion is waiting!\nOpen Eggs to hatch a pet.")return end
  grid(list,compact and 2 or 3,compact and 180 or 214,function(r,item)
   local p=item.Def
-  petImage(r,p,UDim2.new(1,-70,0,compact and 76 or 102),UDim2.fromOffset(35,8))
+  local species=item.Species or item.Id
+  petImage(r,p,UDim2.new(1,-70,0,compact and 76 or 102),UDim2.fromOffset(35,8),species)
   label(r,p.Name or item.Id,23,UDim2.fromOffset(8,compact and 85 or 112),UDim2.new(1,-16,0,30))
-  label(r,p.Rarity or "Common",17,UDim2.fromOffset(8,compact and 115 or 143),UDim2.new(1,-16,0,22))
+  label(r,(p.Rarity or "Common").." · +"..(p.Blocks or 0).." blocks · -"..math.floor((p.Dodge or 0)*100).."% dmg",17,UDim2.fromOffset(8,compact and 115 or 143),UDim2.new(1,-16,0,22))
   if tab=="Index"then label(r,item.Owned and "Discovered"or"Undiscovered",18,UDim2.new(0,8,1,-38),UDim2.new(1,-16,0,30),item.Owned and P.Green or P.White)
   else btn(r,item.Equipped and "Unequip"or"Equip",item.Equipped and P.Red or P.Green,UDim2.new(0,12,1,-43),UDim2.new(1,-24,0,34),function()action(item.Equipped and "Unequip"or"Equip",{Id=item.Id})end)end
  end)
@@ -240,7 +251,7 @@ function M:Init()
  layout()player:GetAttributeChangedSignal("InRound"):Connect(layout)gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)modal:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
  Input.InputBegan:Connect(function(i,processed)if not processed and(i.KeyCode==Enum.KeyCode.Escape or i.KeyCode==Enum.KeyCode.ButtonB)and page then render(nil)end end)
  remotes.MetaUpdate.OnClientEvent:Connect(function(s)update(s)if page and not busy then local old=contents.CanvasPosition render(page)task.defer(function()if contents.Parent then contents.CanvasPosition=old end end)end end)
- remotes.MetaNotice.OnClientEvent:Connect(function(v)if type(v)=="table"and v.Open and titles[v.Open]then render(v.Open)else notify(type(v)=="table"and(v.Text or v.Message)or v)end end)
+ remotes.MetaNotice.OnClientEvent:Connect(function(v)if type(v)=="table"and v.Open and titles[v.Open]then if v.Open=="Pets"and type(v.Egg)=="string"and config.Eggs and config.Eggs[v.Egg]then tab="Eggs" eggTab=v.Egg PetBrowser.EggOpen=true end render(v.Open)else notify(type(v)=="table"and(v.Text or v.Message)or v)end end)
  remotes.PetHatched.OnClientEvent:Connect(function(v)if v.Egg then return end local p=pet(v.Species or v.Id)notify("Hatched "..(v.Name or p.Name or"a new pet").."!",rarity[v.Rarity or p.Rarity])end)
  Prompts.PromptTriggered:Connect(function(p)local n=p:GetAttribute("MetaAction")or p.Name:match("^Meta(.+)$")if titles[n]then render(n)end end)
  local last=0 Run.Heartbeat:Connect(function()if os.clock()-last>.25 then last=os.clock()tickCounters()end end)

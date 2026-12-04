@@ -107,18 +107,30 @@ local function refreshPets()
 	if not folder then
 		return
 	end
-	local names = {AcidGecko = "Acid Gecko", ToxicSlime = "Toxic Slime", GlowMoth = "Glow Moth", GlowBat = "Glow Bat", AcidScorpion = "Acid Scorpion", SwampFrog = "Swamp Frog"}
+	local PetConfig = require(ReplicatedStorage.Shared.PetConfig)
+	local egg = PetConfig.Eggs.Toxic
+	local chances = {}
+	if egg then
+		for _, row in ipairs(egg.Pool) do
+			chances[row.Species] = row.Chance
+		end
+	end
 	for _, slot in ipairs(folder:GetChildren()) do
 		local stand = slot:FindFirstChild("Pedestal")
 		local info = stand and stand:FindFirstChild("Info")
-		local name = names[slot:GetAttribute("PetId")]
-		if info and name then
-			info.PetName.Text = name
-			info.Price.Text = "FREE"
-			info.Timer.Text = ""
-			info.Tag.Rarity.Text = "COMPANION"
+		local id = slot:GetAttribute("PetId")
+		local def = id and PetConfig.Pets[id]
+		if info and def then
+			local chance = (chances[id] or 0) * 100
+			info.PetName.Text = def.Name
+			info.Price.Text = string.format(chance < 1 and "%.1f%% chance" or "%d%% chance", chance)
+			info.Timer.Text = (egg and egg.Name or "Toxic Egg") .. " · +" .. (def.Blocks or 0) .. " blocks · -" .. math.floor((def.Dodge or 0) * 100) .. "% dmg"
+			info.Tag.Rarity.Text = string.upper(def.Rarity or "COMMON")
 			local prompt = stand:FindFirstChild("BuyPrompt")
-			if prompt then prompt.ObjectText = name end
+			if prompt then
+				prompt.ObjectText = def.Name
+				prompt.ActionText = "Buy"
+			end
 		end
 	end
 end

@@ -9,6 +9,18 @@ function S.GetGemMultiplier(p)
  return (1+math.min(.3,bonus))*(d.Entitlements.DoubleGems and 2 or 1)
 end
 function S.GetBlockBonusChance(p) return 0 end
+-- Sum of the perks of every equipped pet (capped by PetConfig.PerkCaps).
+function S.GetPerks(p)
+ local out={Blocks=0,Dodge=0}
+ local d=Data.Get(p) if not d then return out end
+ for _,id in ipairs(d.Equipped) do local pet=d.Pets[id] local def=pet and C.Pets[pet.Species]
+  if def then out.Blocks+=def.Blocks or 0 out.Dodge+=def.Dodge or 0 end end
+ local caps=C.PerkCaps or {}
+ out.Blocks=math.min(out.Blocks,caps.Blocks or 8) out.Dodge=math.min(out.Dodge,caps.Dodge or .45)
+ return out
+end
+function S.GetBonusBlocks(p) return S.GetPerks(p).Blocks end
+function S.GetDodgeChance(p) return S.GetPerks(p).Dodge end
 function S.Hatch(p,eggName)
  local d=Data.Get(p) local egg=C.Eggs[eggName]
  if not d or not egg then return false,"Choose an egg." end
@@ -51,6 +63,7 @@ function S.Replicate(p)
  local d=Data.Get(p) if not d then return end local pets={}
  for _,id in ipairs(d.Equipped) do if d.Pets[id] then table.insert(pets,d.Pets[id].Species) end end
  p:SetAttribute("EquippedPets",Http:JSONEncode(pets))
+ local perks=S.GetPerks(p) p:SetAttribute("PetBonusBlocks",perks.Blocks) p:SetAttribute("PetDodge",perks.Dodge)
 end
 function S.Init() game.Players.PlayerAdded:Connect(function(p) task.spawn(function() if Data.WaitFor(p,30) then S.Replicate(p) end end) end) end
 function S.Start() for _,p in ipairs(game.Players:GetPlayers()) do task.spawn(function() if Data.WaitFor(p,30) then S.Replicate(p) end end) end end

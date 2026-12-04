@@ -25,8 +25,24 @@ end
 local function panel(parent,name,color,pos,dim,button)
  return clone(button and "PanelButton"or"Panel",{Name=name,BackgroundColor3=color or Blue,Position=pos or UDim2.new(),Size=dim or UDim2.fromScale(1,1),ZIndex=parent.ZIndex+1},parent)
 end
-local function image(parent,id,pos,dim,silhouette)
- return clone("PetImage",{Image=id or"",ImageColor3=silhouette and Ink or White,Position=pos or UDim2.new(),Size=dim or UDim2.fromScale(1,1),ZIndex=parent.ZIndex+2},parent)
+local Visuals
+local function image(parent,id,pos,dim,silhouette,species)
+ local img=clone("PetImage",{Image=id or"",ImageColor3=silhouette and Ink or White,Position=pos or UDim2.new(),Size=dim or UDim2.fromScale(1,1),ZIndex=parent.ZIndex+2},parent)
+ if (id==nil or id=="") and species then
+  -- No uploaded icon (toxic pets): show the 3D model in a ViewportFrame instead.
+  Visuals=Visuals or require(game.ReplicatedStorage.Shared.PetVisuals)
+  local ok,model=pcall(Visuals.Create,species)
+  if ok and model then
+   local vp=Instance.new("ViewportFrame")vp.Name="PetViewport"vp.BackgroundTransparency=1 vp.Size=UDim2.fromScale(1,1)vp.ZIndex=img.ZIndex vp.Ambient=Color3.fromRGB(200,200,200)vp.LightColor=Color3.fromRGB(255,255,255)
+   if silhouette then vp.ImageColor3=Ink end
+   local cam=Instance.new("Camera")cam.FieldOfView=35 cam.Parent=vp vp.CurrentCamera=cam
+   local cf,size=model:GetBoundingBox()model.Parent=vp
+   local dist=math.max(size.X,size.Y,size.Z)*1.9+1
+   cam.CFrame=CFrame.lookAt(cf.Position+Vector3.new(dist*.35,dist*.2,-dist),cf.Position)
+   vp.Parent=img
+  end
+ end
+ return img
 end
 local function landscape(parent,id)
  local d=Art[id]or Art.Meadow
@@ -107,7 +123,7 @@ local function buildEggs(root,a)
  local regions=eggs(a.Config)local egg=a.Config.Eggs and a.Config.Eggs[a.Egg]
  if not egg then txt(root,"Eggs are loading...",28)return end
  if not M.EggOpen then
-  local gap=14 local cell=(a.Width-20-gap*3)/4
+  local gap=14 local n=math.max(1,#regions) local cell=(a.Width-20-gap*(n-1))/n
   for i,r in regions do
    local b=panel(root,r.Id.."Region",Art[r.Id]and Art[r.Id].Color or Blue,UDim2.fromOffset(4+(i-1)*(cell+gap),4),UDim2.fromOffset(cell,a.Height-12),true)
    landscape(b,r.Id)
@@ -129,7 +145,7 @@ local function buildEggs(root,a)
  local body=clone("Container",{Name="SelectedRegion",BackgroundTransparency=1,Position=UDim2.fromOffset(railWidth+gap,0),Size=UDim2.new(1,-railWidth-gap,1,0),ZIndex=root.ZIndex},root)
  local color=Art[a.Egg]and Art[a.Egg].Color or Blue local header=panel(body,"EggHeader",color,UDim2.fromOffset(4,4),UDim2.new(1,-10,0,a.Compact and 70 or 86))
  fitted(header,egg.Name or a.Egg.." Egg",30,UDim2.fromOffset(14,6),UDim2.new(.5,-20,0,34),nil,Enum.TextXAlignment.Left)
- fitted(header,"Discover a companion",17,UDim2.fromOffset(14,44),UDim2.new(.5,-20,0,24),nil,Enum.TextXAlignment.Left)
+ fitted(header,"Pets give + blocks & - damage",17,UDim2.fromOffset(14,44),UDim2.new(.5,-20,0,24),nil,Enum.TextXAlignment.Left)
  local hatch=panel(header,"Hatch",Green,UDim2.new(.51,4,.5,-25),UDim2.new(.49,-18,0,50),true)
  fitted(hatch,tostring(egg.Cost or 0).." Gems · Hatch",23,UDim2.fromOffset(8,5),UDim2.new(1,-16,1,-10))
  hatch.Activated:Connect(function()a.Action("Hatch",{Egg=a.Egg})end)
@@ -139,7 +155,7 @@ local function buildEggs(root,a)
  for i=1,#(egg.Pool or{}),cols do
   local row=clone("Container",{Name="PoolRow",BackgroundTransparency=1,LayoutOrder=i,Size=UDim2.new(1,-10,0,th),ZIndex=pool.ZIndex},pool)
   for k=0,cols-1 do local entry=egg.Pool[i+k]if not entry then break end local p=a.Config.Pets[entry.Species]or{}local r=panel(row,entry.Species,Rarity[p.Rarity]or Gray,UDim2.fromOffset(k*(cell+10),0),UDim2.fromOffset(cell,th))
-   image(r,p.Icon,UDim2.fromOffset(10,5),UDim2.new(1,-20,0,th-55))
+   image(r,p.Icon,UDim2.fromOffset(10,5),UDim2.new(1,-20,0,th-55),false,entry.Species)
    fitted(r,p.Name or entry.Species,18,UDim2.new(0,5,1,-51),UDim2.new(1,-10,0,23))
    local chance=entry.Chance and entry.Chance*100 or(total>0 and(entry.Weight or 0)/total*100 or 0)
    fitted(r,string.format(chance<1 and"%.2f%%"or"%.1f%%",chance),18,UDim2.new(0,5,1,-27),UDim2.new(1,-10,0,22),C(255,230,65))
@@ -171,7 +187,7 @@ local function buildIndex(root,a)
   local p=a.Config.Pets[id]local r=lookup[id]if not p or not r then return end M.SelectedId=id
   preview.Image=p.Icon or""preview.ImageColor3=seen[id]and White or Ink
   name.Text=seen[id]and(p.Name or id)or"???"rare.Text=p.Rarity or"Common"regionName.Text=r.Id=="Special"and"Special Collection"or r.Id=="Legacy"and"Legacy Collection"or"Found in "..r.Name
-  detail.BackgroundColor3=Rarity[p.Rarity]or Blue bonusText.Text="+"..string.format("%g",(p.GemBonus or 0)*100).."% Gems when equipped"
+  detail.BackgroundColor3=Rarity[p.Rarity]or Blue bonusText.Text="+"..(p.Blocks or 0).." blocks · -"..math.floor((p.Dodge or 0)*100).."% dmg · +"..string.format("%g",(p.GemBonus or 0)*100).."% gems"
   local b=tileBorders[id]if selectedBorder then selectedBorder.Color=Ink selectedBorder.Thickness=2 end if b then b.Color=C(255,255,255)b.Thickness=4 end selectedBorder=b
   openText.Text=Art[r.Id]and"View "..r.Name.." Egg"or"View Eggs"
  end
@@ -187,7 +203,7 @@ local function buildIndex(root,a)
    local tile=panel(section,id,Rarity[p.Rarity]or Gray,UDim2.fromOffset(photoW+10+col*(tileW+8),row*(tileH+8)),UDim2.fromOffset(tileW,tileH))
    local b=tile:FindFirstChildOfClass("UIStroke")b.Thickness=2 tileBorders[id]=b
    fitted(tile,p.Rarity or"Common",16,UDim2.fromOffset(4,2),UDim2.new(1,-8,0,20),nil,Enum.TextXAlignment.Left)
-   image(tile,p.Icon,UDim2.fromOffset(10,23),UDim2.new(1,-20,1,-46),not seen[id])
+   image(tile,p.Icon,UDim2.fromOffset(10,23),UDim2.new(1,-20,1,-46),not seen[id],id)
    fitted(tile,seen[id]and(p.Name or id)or"???",16,UDim2.new(0,4,1,-24),UDim2.new(1,-8,0,21))
    tap(tile,function()select(id)end)
   end

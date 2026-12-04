@@ -9,12 +9,14 @@ local records={}
 local container
 local started=false
 local PetVisuals
+local Config={}
 
 local function build(id,index)
     local p=definitions[id]
     if not p then return nil end
     local model=PetVisuals.Create(id)
     if not model then return nil end
+    pcall(function() model:ScaleTo(model:GetScale()*(Config.FollowScale or 1.6)) end)
     model:PivotTo(CFrame.new(0,-500-index*5,0))
     model.Parent=container
     return model
@@ -27,8 +29,6 @@ local function refresh(p)
     local record=records[p]
     if not record then return end
     clearPets(record)
-    local companion = p:GetAttribute("CompanionPet")
-    if type(companion) == "string" and companion ~= "" then return end
     local raw=p:GetAttribute("EquippedPets")
     if type(raw)~="string" or #raw>2000 then return end
     local ok,ids=pcall(HttpService.JSONDecode,HttpService,raw)
@@ -59,7 +59,8 @@ local function remove(p)
 end
 function M:Init()
     if container then return end
-    definitions=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PetConfig")).Pets
+    Config=require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PetConfig"))
+    definitions=Config.Pets
     PetVisuals=require(ReplicatedStorage.Shared:WaitForChild("PetVisuals"))
     container=Instance.new("Folder")
     container.Name="LocalCompanions"
@@ -84,9 +85,11 @@ function M:Start()
                 if visible then
                     if not model.Parent then model.Parent=container end
                     local count=#record.Models
-                    local x=(i-(count+1)/2)*2.25
+                    local x=(i-(count+1)/2)*3.6
                     local bob=reduced and 0 or math.sin(now*3.1+i*1.7)*.22
-                    local target=root.CFrame*CFrame.new(x,-1.3+bob,3.25+math.abs(x)*.2)
+                    local def=definitions[model:GetAttribute("Species")]
+                    local lift=def and def.Flying and 1.4 or 0
+                    local target=root.CFrame*CFrame.new(x,-0.6+lift+bob,4.6+math.abs(x)*.2)
                     local current=model:GetPivot()
                     if (current.Position-target.Position).Magnitude>40 then current=target end
                     model:PivotTo(current:Lerp(target,1-math.exp(-dt*8)))
