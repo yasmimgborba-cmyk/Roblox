@@ -19,8 +19,8 @@ local compact=false
 local canvasOrder=0
 local renderVersion=0
 local C=Color3.fromRGB
-local P={Blue=C(40,150,255),Cyan=C(80,230,255),Green=C(120,245,20),Red=C(255,45,65),Orange=C(255,160,40),Purple=C(160,70,240),Gold=C(255,210,40),Ink=C(0,0,0),Gray=C(130,130,145),White=C(255,255,255)}
-local titles={Pets="Pets",Rankings="Leaderboards",Shop="Shop",Daily="Daily Rewards",Playtime="Playtime Gifts",Settings="Settings"}
+local P={Blue=C(46,120,28),Cyan=C(28,78,40),Green=C(120,245,20),Red=C(255,45,65),Orange=C(255,140,20),Purple=C(120,40,190),Gold=C(255,210,40),Ink=C(0,0,0),Gray=C(130,130,145),White=C(255,255,255)}
+local titles={Pets="Toxic Pets",Rankings="Hall of Hardcore",Shop="Toxic Shop",Daily="Daily Toxic Supply",Playtime="Hazard Gifts",Settings="Settings"}
 local rarity={Common=C(160,180,195),Rare=P.Blue,Epic=P.Purple,Legendary=P.Gold,Mythic=C(255,90,170),Secret=P.Cyan}
 local menuArt=Style.Icons
 local render
@@ -135,7 +135,7 @@ local function pets()
   table.sort(list,function(a,b)if a.Equipped~=b.Equipped then return a.Equipped==true end return a.Def.Name<b.Def.Name end)
   if not compact then textLine("Your companions · "..#list.." owned",P.Gold)end
  end
- if #list==0 then empty("Your first companion is waiting!\nOpen Eggs to hatch a pet.")return end
+ if #list==0 then empty("No mutant pets yet!\nOpen Eggs to hatch one: pets give + blocks & - damage.")return end
  grid(list,compact and 2 or 3,compact and 180 or 214,function(r,item)
   local p=item.Def
   local species=item.Species or item.Id
@@ -149,13 +149,13 @@ end
 local function daily()
  local d=data.Daily or{}local nextDay=(d.Streak or 0)%7+1 local remaining=math.max(0,86400-(os.time()-(d.LastClaim or 0)))
  local f=block(116)local r=card(f,P.Purple)icon(r,"Daily",UDim2.fromOffset(92,92),UDim2.fromOffset(14,10))
- label(r,"Day "..nextDay.." Reward",32,UDim2.fromOffset(124,8),UDim2.new(1,-142,0,40),nil,Enum.TextXAlignment.Left)
+ label(r,"Day "..nextDay.." Supply Drop",32,UDim2.fromOffset(124,8),UDim2.new(1,-142,0,40),nil,Enum.TextXAlignment.Left)
  local b=btn(r,"",remaining==0 and P.Green or P.Gray,UDim2.new(0,124,1,-57),UDim2.new(1,-142,0,44),function()if os.time()-(data.Daily and data.Daily.LastClaim or 0)>=86400 then action("Daily")end end)counters.Daily=b
  local list={}for day=1,7 do local rewards=config.Daily local amount=type(rewards)=="table"and type(rewards.Gems)=="table"and rewards.Gems[day]or 50+(day-1)*25 table.insert(list,{Day=day,Amount=amount,Color=day==nextDay and P.Gold or P.Blue})end
  grid(list,compact and 3 or 4,128,function(rr,v)label(rr,"Day "..v.Day,21,UDim2.fromOffset(6,7),UDim2.new(1,-12,0,28));icon(rr,"Gems",UDim2.fromOffset(48,48),UDim2.new(.5,-24,0,37));label(rr,v.Amount.." Gems",22,UDim2.new(0,6,1,-37),UDim2.new(1,-12,0,28))end)
- textLine("Daily Challenges",P.Purple)
+ textLine("☣ Hardcore Challenges",P.Green)
  local q=data.Quest or{}local s=data.Stats or{}
- for _,v in {{Key="Correct",Name="Spell 25 words",Goal=25,Progress=q.Correct or s.CorrectAnswers or s.Correct or 0},{Key="Rounds",Name="Complete 5 races",Goal=5,Progress=q.Rounds or s.TotalRounds or s.Rounds or 0}}do
+ for _,v in {{Key="Correct",Name="Survive 25 words",Goal=25,Progress=q.Correct or s.CorrectAnswers or s.Correct or 0},{Key="Rounds",Name="Finish 5 deadly rounds",Goal=5,Progress=q.Rounds or s.TotalRounds or s.Rounds or 0}}do
   local ff=block(102)local rr=card(ff,P.Cyan)local claimed=q.Claimed and q.Claimed[v.Key]
   label(rr,v.Name,24,UDim2.fromOffset(16,8),UDim2.new(.6,-20,0,34),nil,Enum.TextXAlignment.Left)
   local back=card(rr,C(35,65,100),UDim2.new(0,16,1,-46),UDim2.new(.55,-22,0,28))
@@ -165,7 +165,7 @@ local function daily()
  end
 end
 local function playtime()
- textLine("Play, spell and collect your gifts!",P.Blue)
+ textLine("☢ Stay alive in the toxic zone to unlock hazard gifts!",P.Green)
  local list={}for i,seconds in {300,600,900,1800,2700,3600}do local r=(config.Playtime or{})[i]or{} table.insert(list,{Index=i,Seconds=r.Seconds or seconds,Gems=r.Gems or 25*i,Hints=r.Hints or 0,Color=i%2==0 and P.Purple or P.Blue})end
  grid(list,compact and 2 or 3,186,function(r,v)
   icon(r,"Playtime",UDim2.fromOffset(70,70),UDim2.new(.5,-35,0,7))

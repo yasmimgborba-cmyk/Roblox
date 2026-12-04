@@ -11,22 +11,22 @@ local StoreWindows = {}
 local player = Players.LocalPlayer
 local C = Color3.fromRGB
 local WHITE = Color3.new(1, 1, 1)
-local BLUE = C(40, 150, 255)
+local BLUE = C(46, 120, 28) -- toxic theme
 local GREEN = C(90, 220, 40)
 local GRAY = C(130, 130, 145)
 local ROBUX = utf8.char(0xE002)
 
 local BOARDS = {
-	{ Id = "WeeklyWins", Title = "Weekly Wins", Icon = "🏆", Weekly = true },
-	{ Id = "WeeklyAnswers", Title = "Weekly Words", Icon = "⭐", Weekly = true },
-	{ Id = "AllTimeWins", Title = "All-Time Wins", Icon = "🏆" },
+	{ Id = "WeeklyWins", Title = "Weekly Survivors", Icon = "☠", Weekly = true },
+	{ Id = "WeeklyAnswers", Title = "Weekly Typing Toxins", Icon = "☣", Weekly = true },
+	{ Id = "AllTimeWins", Title = "Hall of Hardcore", Icon = "☢" },
 }
 
 local MEDALS = { C(255, 205, 40), C(205, 215, 230), C(225, 140, 80) }
 
 local PAGES = {
-	Troll = { Page = "TrollPage", Size = Vector2.new(820, 500), Title = "Pick Next Word", Color = WHITE, Studs = C(175, 175, 175) },
-	Shop = { Page = "ShopPage", Size = Vector2.new(820, 690), Title = "Buy More Gems", Color = WHITE, Studs = C(175, 175, 175) },
+	Troll = { Page = "TrollPage", Size = Vector2.new(820, 500), Title = "Troll: Pick Next Word", Color = WHITE, Studs = C(175, 175, 175) },
+	Shop = { Page = "ShopPage", Size = Vector2.new(820, 690), Title = "Toxic Shop", Color = WHITE, Studs = C(175, 175, 175) },
 	Rankings = { Page = "RankingsPage", Size = Vector2.new(620, 600), Title = "", Color = BLUE, Studs = WHITE, Center = true },
 }
 
