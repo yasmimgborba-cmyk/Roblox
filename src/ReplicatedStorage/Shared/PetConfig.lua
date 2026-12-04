@@ -1,6 +1,22 @@
 local BONUS = { Common = 0.02, Rare = 0.04, Epic = 0.06, Legendary = 0.08, Mythic = 0.1, Secret = 0.12 }
 
-local PetConfig = { Pets = {}, Eggs = {} }
+-- HARDCORE pet perks (per equipped pet, by rarity).
+-- Speed = +WalkSpeed, Jump = +JumpPower, Blocks = extra tower blocks per correct word,
+-- Dodge = chance (0-1) to ignore a hit of HP damage.
+local PERKS = {
+	Common = { Speed = 2, Jump = 4, Blocks = 1, Dodge = 0.05 },
+	Rare = { Speed = 3, Jump = 6, Blocks = 1, Dodge = 0.08 },
+	Epic = { Speed = 4, Jump = 8, Blocks = 2, Dodge = 0.12 },
+	Legendary = { Speed = 6, Jump = 10, Blocks = 2, Dodge = 0.16 },
+	Mythic = { Speed = 8, Jump = 13, Blocks = 3, Dodge = 0.2 },
+	Secret = { Speed = 10, Jump = 16, Blocks = 4, Dodge = 0.25 },
+}
+
+local PetConfig = { Pets = {}, Eggs = {}, Perks = PERKS }
+-- Caps for the sum of all equipped pets.
+PetConfig.PerkCaps = { Speed = 18, Jump = 30, Blocks = 8, Dodge = 0.45 }
+-- Pets follow the player at this scale (1 = original size).
+PetConfig.FollowScale = 1.6
 
 local function pet(id, name, rarity, color, model, icon, extra)
 	local def = {
@@ -8,6 +24,10 @@ local function pet(id, name, rarity, color, model, icon, extra)
 		Rarity = rarity,
 		Color = color,
 		GemBonus = BONUS[rarity],
+		Speed = PERKS[rarity].Speed,
+		Jump = PERKS[rarity].Jump,
+		Blocks = PERKS[rarity].Blocks,
+		Dodge = PERKS[rarity].Dodge,
 		Model = model or id,
 		Icon = icon and ("rbxassetid://" .. icon) or nil,
 	}
@@ -53,6 +73,15 @@ pet("icedragon", "Ice Dragon", "Mythic", { 140, 212, 255 }, nil, "81052598710451
 pet("phoenix", "Frost Phoenix", "Mythic", { 120, 230, 255 }, nil, "128071796344486")
 pet("voiddragon", "Void Dragon", "Secret", { 70, 36, 110 }, nil, "117791099126047")
 
+-- TOXIC companions (the six pets shown on the lobby PetShop slots 1-6).
+-- Models live in ReplicatedStorage.Assets.Pets (moved from ServerStorage.AgentArt).
+pet("AcidGecko", "Acid Gecko", "Common", { 150, 255, 60 }, "AcidGecko", nil, { Toxic = true })
+pet("SwampFrog", "Swamp Frog", "Rare", { 90, 200, 70 }, "SwampFrog", nil, { Toxic = true })
+pet("GlowMoth", "Glow Moth", "Epic", { 200, 255, 120 }, "GlowMoth", nil, { Toxic = true, Flying = true })
+pet("ToxicSlime", "Toxic Slime", "Legendary", { 120, 255, 40 }, "ToxicSlime", nil, { Toxic = true })
+pet("GlowBat", "Glow Bat", "Mythic", { 170, 90, 255 }, "GlowBat", nil, { Toxic = true, Flying = true })
+pet("AcidScorpion", "Acid Scorpion", "Secret", { 255, 230, 40 }, "AcidScorpion", nil, { Toxic = true })
+
 pet("Sprout", "Sprout Bunny", "Common", { 132, 238, 159 }, "bunny", "115465997539038", { Legacy = true })
 pet("Ember", "Ember Fox", "Rare", { 255, 148, 88 }, "fox", "125643671472713", { Legacy = true })
 pet("Nimbus", "Nimbus Owl", "Epic", { 156, 170, 255 }, "owl", "74560653345206", { Legacy = true })
@@ -60,13 +89,21 @@ pet("Solar", "Solar Kitty", "Legendary", { 255, 216, 91 }, "starlight", "1195326
 pet("Aurora", "Aurora Dragon", "Mythic", { 241, 137, 255 }, "dragon", "78472499028741", { Legacy = true })
 pet("Nova", "Nova Dragon", "Secret", { 114, 246, 255 }, "voiddragon", "117791099126047", { Legacy = true })
 
-local function egg(id, name, cost, order, color, pool)
+local function egg(id, name, cost, order, color, pool, extra)
 	local rows = {}
 	for i = 1, #pool, 2 do
 		table.insert(rows, { Species = pool[i], Weight = pool[i + 1] })
 	end
 	PetConfig.Eggs[id] = { Name = name, Cost = cost, Order = order, Color = color, Pool = rows }
+	for k, v in pairs(extra or {}) do
+		PetConfig.Eggs[id][k] = v
+	end
 end
+
+-- TOXIC egg (gems) and GIANT TOXIC egg (Robux, ProductConfig key "GiantEgg").
+-- The giant egg always gives one of the six toxic pets, with much better odds.
+egg("Toxic", "Toxic Egg", 750, 0, { 140, 255, 40 }, { "AcidGecko", 40, "SwampFrog", 30, "GlowMoth", 18, "ToxicSlime", 8, "GlowBat", 3.5, "AcidScorpion", 0.5 })
+egg("Giant", "GIANT Toxic Egg", 0, -1, { 255, 60, 60 }, { "AcidGecko", 22, "SwampFrog", 24, "GlowMoth", 22, "ToxicSlime", 17, "GlowBat", 11, "AcidScorpion", 4 }, { Robux = "GiantEgg", Giant = true })
 
 egg("Meadow", "Meadow Egg", 100, 1, { 132, 238, 159 }, { "puppy", 30, "kitty", 25, "froggy", 20, "bunny", 12, "fox", 6, "owl", 4, "panda", 2.5, "unicorn", 0.5 })
 egg("Ocean", "Ocean Egg", 350, 2, { 90, 170, 240 }, { "crab", 30, "turtle", 28, "puffer", 18, "dolphin", 14, "octopus", 6, "shark", 3, "parrot", 0.8, "kraken", 0.2 })
