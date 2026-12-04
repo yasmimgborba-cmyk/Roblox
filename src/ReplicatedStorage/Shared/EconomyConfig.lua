@@ -1,0 +1,1 @@
+return {StartingGems=100,StartingHints=3,CorrectGems=2,ParticipationGems=10,PlacementGems={60,35,20},HintPackCost=30,HintPackAmount=3,MaxPets=200,MaxEquipped=1,ExtraEquip=3,HardUnlockWins=5,DataStoreName="SpellingRaceProfiles_v1",Autosave=60,LeaseSeconds=180}

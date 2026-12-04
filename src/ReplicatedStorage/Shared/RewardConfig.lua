@@ -1,0 +1,1 @@
+return {Daily={Cooldown=86400,Gems={25,35,50,65,80,100,150}},Playtime={{Seconds=300,Gems=20,Hints=1},{Seconds=600,Gems=35,Hints=1},{Seconds=900,Gems=50,Hints=2},{Seconds=1800,Gems=80,Hints=2},{Seconds=2700,Gems=100,Hints=3},{Seconds=3600,Gems=150,Hints=5}}}
